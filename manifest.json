@@ -1,0 +1,29 @@
+{
+  "name": "mofox_afterveil",
+  "display_name": "背后灵 Minecraft 适配器",
+  "version": "0.1.0",
+  "description": "接收 Minecraft 客户端模组的玩法事件，并以实际 Minecraft 玩家身份送入 MoFox；将文字、语音和适配器命令回传客户端。",
+  "author": "AI",
+  "dependencies": {
+    "plugins": [],
+    "components": []
+  },
+  "include": [
+    {
+      "component_type": "adapter",
+      "component_name": "afterveil",
+      "dependencies": [],
+      "enabled": true
+    }
+  ],
+  "entry_point": "plugin.py",
+  "min_core_version": "1.2.0-rc.2",
+  "api_version": {
+    "log_api": "1.0.0"
+  },
+  "python_dependencies": [
+    "orjson>=3.8.0",
+    "websockets>=15.0.1"
+  ],
+  "dependencies_required": true
+}
