@@ -1,68 +1,127 @@
-# 背后灵 MoFox 插件
+# 背后灵 · MoFox 适配器
 
-> 这是 AI 编程生成的代码，不建议参考。
+[![Minecraft 1.20.1](https://img.shields.io/badge/Minecraft-1.20.1-62A75B?logo=minecraft&logoColor=white)](https://www.minecraft.net/)
+[![MoFox 平台](https://img.shields.io/badge/Neo--MoFox-plugin-5B6DCD)](https://github.com/MoFox-Studio/Neo-MoFox)
+[![市场版本](https://img.shields.io/badge/市场版本-0.1.0-5A9367)](https://market.mofox.chat)
 
-Neo-MoFox 侧的 Minecraft 客户端适配器。插件监听 WebSocket，将玩法事件作为实际 Minecraft 玩家（`UserRole.MEMBER`，用户 ID 使用玩家 UUID）送入核心，由 bot 对玩家触发的事件作出回复；玩家昵称使用游戏账号名称，可从客户端模组附带群名片。核心回复的文字会显示在 Minecraft 客户端聊天栏，语音段会交给客户端 mod 播放。
+> 在 Minecraft 和 Neo-MoFox 之间建立双向 WebSocket 连接：把玩家事件作为真实玩家消息送入核心，再把文字、语音和客户端动作送回游戏。
+
+[Minecraft Forge 模组](https://github.com/minecraft1024a/afterveil-minecraft) · [Minecraft Actor 环境上下文插件](https://github.com/minecraft1024a/minecraft-actor-context) · [Neo-MoFox 核心](https://github.com/MoFox-Studio/Neo-MoFox) · [插件市场](https://market.mofox.chat)
+
+## 消息如何往返
+
+~~~mermaid
+sequenceDiagram
+    participant MC as Minecraft 模组
+    participant WS as 本插件 WebSocket
+    participant Core as MoFox 核心
+    participant Actor as Actor / NDFC
+    MC->>WS: game_event / player_chat
+    WS->>Core: minecraft 平台的真实玩家消息
+    opt 安装 minecraft_actor_context
+        Core->>Actor: 跳过 NDFC 价值判断，注入流私有 reminder
+    end
+    Actor-->>Core: 文字或语音回复
+    Core->>WS: text / voice / adapter_command
+    WS->>MC: output / command
+    MC-->>WS: command_result
+    WS->>Core: adapter_response
+~~~
 
 ## 安装
 
-1. 将 `mofox_afterveil` 文件夹放进 Neo-MoFox 的 `plugins/` 目录。
-2. 启动 Neo-MoFox，让插件读取配置。
-3. 设置监听地址、端口、路径与令牌。
-4. 在 Minecraft 客户端 mod 配置中填写同一组连接参数。
-5. 重载插件并进入 Minecraft 世界。
+### 从插件市场安装
 
-默认只监听 `127.0.0.1:8765`，适用于 MoFox 与 Minecraft 在同一台电脑的情况。若分开放置，需要把监听地址改成可达网卡地址，并设置连接令牌。
+在 [MoFox 插件市场](https://market.mofox.chat) 搜索 `mofox_afterveil`，安装 `0.1.0`。
 
-插件配置中的“机器人身份”用于向核心提供 Minecraft 平台的 `bot_id` 和 `bot_name`；发送文字或语音时核心会用该身份标记 bot 消息。默认 ID 为 `afterveil_mofox`，显示名为 `MoFox`。
+也可以直接下载 [0.1.0 插件包](https://github.com/minecraft1024a/mofox-afterveil/releases/download/v0.1.0/mofox_afterveil-0.1.0.mfp)，或克隆源码：
 
-## 事件范围
+~~~bash
+git clone https://github.com/minecraft1024a/mofox-afterveil.git Neo-MoFox/plugins/mofox_afterveil
+~~~
 
-- 玩家加入/离开、死亡、重生、维度切换、原版进度解锁，以及玩家执行的所有服务端 Minecraft 指令（包含完整命令、成功状态和返回值）；配方解锁单独开关并默认关闭。
-- 原版各事件均有独立开关；原版服务端、原版客户端、FTB Quests 分别有一个提供者总开关。
-- FTB Quests 的新 Quest/Task 完成事件。
-- 对整合包内主要内容模组提供独立事件提供者：Goety、Goety Awaken、Iron's Spells、Ars Nouveau、Alex's Mobs、Alex's Caves、灾变、车万女仆、Mowzie's Mobs、EEEAB's Mobs、传奇怪物、Meet Your Fight、Saints & Dragons、Aquamirae、Astral Dimension、Realms of Redemption、Enhanced Celestials；并将 Terralith、Incendium、Tectonic、Towns and Towers 和 Alex 洞穴维度加入探索事件适配。
-- 内容模组适配会转发该模组进度、Boss 出现/击败、普通生物击败、物品拾取/丢弃/合成/烧炼/使用、方块破坏/放置、实体交互、模组维度进入和新群系发现；Enhanced Celestials 还会报告月亮事件变化。Iron's Spells、Ars Nouveau 和 Goety 额外提供独立的 `spellCast` 法术施放事件，按玩家与模组共享一秒冷却且默认关闭。每个模组有独立总开关，每种事件也有独立开关；高频的普通生物、物品、方块和交互事件默认关闭。
-- 可选转发玩家本人聊天和客户端收到的其他玩家聊天；本人聊天默认转发，其他玩家聊天默认关闭。两项分别由客户端模组与适配器配置控制。
+适配器最低要求 Neo-MoFox `1.2.0-rc.2`。插件依赖 `orjson>=3.8.0` 和 `websockets>=15.0.1`；市场安装时由 Neo-MoFox 的插件安装流程处理依赖。
 
-事件配置位于客户端生成的 `config/afterveil-common.toml`。总开关 `[events].enabled` 可关闭全部事件；每个提供者区段中的 `providerEnabled` 可单独关闭整个提供者；区段内每个事件也都有独立布尔开关。关键事件、FTB Quest/Task 完成，以及主要内容模组的进度和 Boss 事件默认开启；聊天、交互、采集、普通生物击败、战斗细节、经验、世界状态采样和任务逐步进度默认关闭。
+安装 [Minecraft Forge 模组](https://github.com/minecraft1024a/afterveil-minecraft) 后，重载或重启 Neo-MoFox 插件，再启动 Minecraft 客户端。
 
-玩法事件由实际玩家 UUID 和昵称送入核心；事件正文会明确写出玩家名字，让 bot 以旁观者身份评论玩家行为。客户端配置 `[identity].playerCardName` 会作为 MoFox 用户的 `cardname`（群名片），留空时不覆盖群名片。相同 Minecraft 世界会话进入同一个群聊流。客户端连接会发布 `afterveil.client_status` 事件供其他组件订阅。客户端加入/离开事件默认关闭，避免与服务端加入/离开事件重复。
+## 连接设置
 
-## WebSocket 协议
+插件默认监听 `127.0.0.1:8765`，路径是 `/ws/afterveil`。同一台电脑上运行 MoFox 和 Minecraft 时，可保持默认主机；跨机器部署时，把监听地址改成游戏客户端可访问的地址，并设置令牌。
 
-客户端连接插件设置的 `path`，并用 `Authorization: Bearer <token>` 鉴权。消息采用 UTF-8 JSON 文本帧。客户端事件大致如下：
+| 插件配置 | 默认值 | 对应模组配置 |
+| --- | --- | --- |
+| `listener.bind_host` | `127.0.0.1` | 适配器监听地址 |
+| `listener.port` | `8765` | `[connection].port` |
+| `listener.path` | `/ws/afterveil` | `[connection].path` |
+| `listener.token` | 空 | `[connection].token` |
+| `listener.max_message_bytes` | `33554432`（32 MiB） | 客户端上传单帧上限 |
 
-```json
-{
-  "type": "game_event",
-  "event_id": "唯一事件 ID",
-  "session_id": "本次世界会话 ID",
-  "source": "vanilla",
-  "event": "advancement_unlocked",
-  "message": "你解锁了进度：石器时代",
-  "details": {"advancement": "minecraft:story/mine_stone"},
-  "timestamp_ms": 0
-}
-```
+模组端 `[connection].host` 要填运行此插件的主机。令牌为空时不做令牌鉴权；设置后，插件通过 `Authorization: Bearer ...` 校验连接。请勿把令牌贴进公开 issue 或日志。
 
-插件将 `message` 作为 Minecraft 玩家触发的入站文本，并把完整帧保留在 `raw_message`。出站核心消息转换为 `output` 帧，包含有序的文字和语音片段。
+## 核心功能
 
-## 适配器命令
+### 游戏事件变成玩家消息
 
-核心可以使用 Neo-MoFox 标准 `adapter_command`，命令名放在 `action`，参数放在 `params`。允许发送 `display_chat`、`play_audio`、`show_toast`、`get_status`、`stop_audio`；结果以 `adapter_response` 信封回传核心。当前客户端的 `show_toast` 用聊天栏前缀 `[背后灵]` 显示，不会调用 Minecraft 原生 Toast 界面。
+- 游戏事件在 MoFox 中使用 `minecraft` 平台，发送者角色是 `UserRole.MEMBER`，用户 ID 使用 Minecraft 玩家 UUID。
+- 昵称使用 Minecraft 账号名；模组配置的 `playerCardName` 会映射到 `cardname`，为空时不覆盖群名片。
+- 相同世界会话中的事件进入同一个 Minecraft 聊天流；更换会话会产生新的流 ID。
+- 事件正文会写成“玩家「名称」……”，提醒 bot 评论玩家的经历，而非声称自己做了这些事。
+- 通过 `event_id` 去重最近 2048 条事件，降低重连时重复处理的可能。
+- `client_status` 会发布为核心事件 `afterveil.client_status`，供其他插件订阅。
 
-## 配置和边界
+插件提供 `get_bot_info()`，返回配置中的 `bot_id`、`bot_name` 和 `platform`，供核心按有效 Minecraft bot 身份发送。默认值是 `afterveil_mofox`、`MoFox` 和 `minecraft`。
 
-- `listener.bind_host`、`port`、`path`、`token` 控制 WebSocket 服务。
-- `features.forward_game_events` 控制玩法事件；`forward_player_chat` 控制其他玩家聊天转发；玩家本人聊天由 Minecraft 客户端模组的 `playerOwnChat` 开关控制；`play_audio` 控制音频输出；`command_timeout` 控制命令等待时间。
-- 插件默认限制客户端发往插件的单条 WebSocket 消息为 32 MiB，以容纳 Base64 语音帧；此配置不限制插件发往客户端的帧。
-- 想要稳定接收成就、战斗、交互、采集等服务端权威事件，整合包服务端也要安装同版本模组。仅客户端安装无法获取服务端独占状态。
-- 客户端的 Java Sound 播放器默认支持 WAV PCM；客户端无法解码的编码会在游戏聊天栏提示。
+### 玩家聊天
 
-## 文件
+模组可上报玩家本人聊天和客户端收到的聊天。玩家本人聊天由模组 `playerOwnChat` 控制，默认开启；其他玩家聊天由插件 `features.forward_player_chat` 控制，默认关闭。普通聊天与玩法事件分别受各自开关控制。
 
-- `plugin.py`：按 Neo-MoFox 插件规范注册组件。
-- `config.py`：中文配置项与说明。
-- `adapter.py`：WebSocket 服务、消息信封、文字/语音出站和命令回执。
-- `manifest.json`：插件清单、依赖和组件声明。
+### MoFox 回复
+
+- `text` / `plain` 文本段会显示在 Minecraft 聊天栏。
+- `voice`、`record` 和 `audio` 语音段会转成客户端音频来源；需要开启 `features.play_audio`。
+- 图片目前不能在客户端展示，会以提示文字替代。
+- 玩法事件保留原始帧供后续处理；事件 ID 在适配器进程中做有限去重。
+
+## 客户端动作
+
+核心通过 `adapter_command` 发送 `request_id`、`action`、`params` 和可选超时。插件等待客户端对应的 `command_result` 后，以标准 `adapter_response` 回执发送回核心。
+
+| `action` | `params` | 客户端行为 | 回执数据 |
+| --- | --- | --- | --- |
+| `display_chat` | `{ "text": "..." }` | 显示聊天栏文字 | 执行状态 |
+| `show_toast` | `{ "text": "..." }` | 以 `[背后灵]` 前缀显示聊天栏文字；当前不是原生 Toast | 执行状态 |
+| `play_audio` | `{ "source": "..." }` | 播放音频 | 执行状态 |
+| `get_status` | `{}` | 查询连接和当前世界 | `connected`、`session_id`、可用时的 `player` |
+| `stop_audio` | `{}` | 停止正在播放的音频 | 执行状态 |
+
+回执的 `status` 为 `ok`、`failed` 或 `error`，并包含 `message` 和 `data`。等待时间默认 15 秒，可通过 `features.command_timeout` 调整；单个命令可指定不超过 120 秒的超时。未知动作、客户端断线和等待超时都会返回失败信息。
+
+客户端内置播放器支持 WAV PCM；音频可来自 Base64、`data:` URI、本地文件或 HTTP(S) URL，文件上限为 16 MiB。其他编码会在 Minecraft 聊天栏提示无法播放。
+
+## 配置项
+
+| 配置 | 默认值 | 作用 |
+| --- | --- | --- |
+| `plugin.enabled` | `true` | 启用适配器插件 |
+| `bot.bot_id` | `afterveil_mofox` | Minecraft 平台 bot 的稳定 ID |
+| `bot.bot_name` | `MoFox` | 核心中使用的 bot 显示名 |
+| `features.forward_game_events` | `true` | 转发玩法事件 |
+| `features.forward_player_chat` | `false` | 转发其他玩家聊天 |
+| `features.play_audio` | `true` | 播放 MoFox 返回的语音段 |
+| `features.command_timeout` | `15` 秒 | 等待客户端动作回执的默认时长 |
+| `listener.bind_host` | `127.0.0.1` | WebSocket 监听地址 |
+| `listener.port` | `8765` | WebSocket 监听端口 |
+| `listener.path` | `/ws/afterveil` | 模组连接路径，必须以斜线开头 |
+| `listener.token` | 空 | 可选 Bearer 令牌 |
+| `listener.max_message_bytes` | `33554432` | 客户端上传帧的大小上限 |
+
+## 相关项目
+
+| 项目 | 配合方式 |
+| --- | --- |
+| [afterveil-minecraft](https://github.com/minecraft1024a/afterveil-minecraft) | Forge 1.20.1 客户端/服务端事件采集、聊天输出和语音播放 |
+| [minecraft-actor-context](https://github.com/minecraft1024a/minecraft-actor-context) | 可选；让 Minecraft 平台消息绕过 NDFC 消息价值判断并得到合适的环境提醒 |
+| [Neo-MoFox](https://github.com/MoFox-Studio/Neo-MoFox) | 提供插件系统、核心消息入口和 actor |
+| [市场发布页](https://market.mofox.chat) | 市场 ID：`mofox_afterveil` · 版本：`0.1.0` |
+
+> 这是 AI 编程生成的代码，不建议参考。
