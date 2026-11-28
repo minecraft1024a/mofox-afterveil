@@ -21,9 +21,11 @@ Neo-MoFox 侧的 Minecraft 客户端适配器。插件监听 WebSocket，将玩�
 - 玩家加入/离开、死亡、重生、维度切换和原版进度解锁；配方解锁单独开关并默认关闭。
 - 原版各事件均有独立开关；原版服务端、原版客户端、FTB Quests 分别有一个提供者总开关。
 - FTB Quests 的新 Quest/Task 完成事件。
+- 对整合包内主要内容模组提供独立事件提供者：Goety、Goety Awaken、Iron's Spells、Ars Nouveau、Alex's Mobs、Alex's Caves、灾变、车万女仆、Mowzie's Mobs、EEEAB's Mobs、传奇怪物、Meet Your Fight、Saints & Dragons、Aquamirae、Astral Dimension、Realms of Redemption、Enhanced Celestials；并将 Terralith、Incendium、Tectonic、Towns and Towers 和 Alex 洞穴维度加入探索事件适配。
+- 内容模组适配会转发该模组进度、Boss 出现/击败、普通生物击败、物品拾取/丢弃/合成/烧炼/使用、方块破坏/放置、实体交互、模组维度进入和新群系发现；Enhanced Celestials 还会报告月亮事件变化。每个模组有独立总开关，每种事件也有独立开关；高频的普通生物、物品、方块和交互事件默认关闭。
 - 可选转发玩家本人聊天和客户端收到的其他玩家聊天；本人聊天默认转发，其他玩家聊天默认关闭。两项分别由客户端模组与适配器配置控制。
 
-事件配置位于客户端生成的 `config/afterveil-common.toml`。总开关 `[events].enabled` 可关闭全部事件；每个提供者区段中的 `providerEnabled` 可单独关闭整个提供者；区段内每个事件也都有独立布尔开关。关键事件与 FTB Quest/Task 完成默认开启，聊天、交互、采集、战斗细节、经验、世界状态采样和任务逐步进度默认关闭。
+事件配置位于客户端生成的 `config/afterveil-common.toml`。总开关 `[events].enabled` 可关闭全部事件；每个提供者区段中的 `providerEnabled` 可单独关闭整个提供者；区段内每个事件也都有独立布尔开关。关键事件、FTB Quest/Task 完成，以及主要内容模组的进度和 Boss 事件默认开启；聊天、交互、采集、普通生物击败、战斗细节、经验、世界状态采样和任务逐步进度默认关闭。
 
 玩法事件由实际玩家 UUID 和昵称送入核心；事件正文会明确写出玩家名字，让 bot 以旁观者身份评论玩家行为。客户端配置 `[identity].playerCardName` 会作为 MoFox 用户的 `cardname`（群名片），留空时不覆盖群名片。相同 Minecraft 世界会话进入同一个群聊流。客户端连接会发布 `afterveil.client_status` 事件供其他组件订阅。客户端加入/离开事件默认关闭，避免与服务端加入/离开事件重复。
 
