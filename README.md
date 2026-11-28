@@ -18,7 +18,7 @@ Neo-MoFox 侧的 Minecraft 客户端适配器。插件监听 WebSocket，将玩�
 
 ## 事件范围
 
-- 玩家加入/离开、死亡、重生、维度切换和原版进度解锁；配方解锁单独开关并默认关闭。
+- 玩家加入/离开、死亡、重生、维度切换、原版进度解锁，以及玩家提交的所有服务端 Minecraft 指令（包含完整命令文本）；配方解锁单独开关并默认关闭。
 - 原版各事件均有独立开关；原版服务端、原版客户端、FTB Quests 分别有一个提供者总开关。
 - FTB Quests 的新 Quest/Task 完成事件。
 - 对整合包内主要内容模组提供独立事件提供者：Goety、Goety Awaken、Iron's Spells、Ars Nouveau、Alex's Mobs、Alex's Caves、灾变、车万女仆、Mowzie's Mobs、EEEAB's Mobs、传奇怪物、Meet Your Fight、Saints & Dragons、Aquamirae、Astral Dimension、Realms of Redemption、Enhanced Celestials；并将 Terralith、Incendium、Tectonic、Towns and Towers 和 Alex 洞穴维度加入探索事件适配。
