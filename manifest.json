@@ -3,6 +3,15 @@
   "display_name": "背后灵 Minecraft 适配器",
   "version": "0.1.0",
   "description": "接收 Minecraft 客户端模组的玩法事件，并以实际 Minecraft 玩家身份送入 MoFox；将文字、语音和适配器命令回传客户端。",
+  "categories": [
+    "information"
+  ],
+  "tags": [
+    "minecraft",
+    "adapter",
+    "game",
+    "websocket"
+  ],
   "author": "AI",
   "dependencies": {
     "plugins": [],
