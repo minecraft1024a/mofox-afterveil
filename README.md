@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/readme/banner.svg" width="100%" alt="背后灵 · MoFox 适配器：在 Minecraft 与 Neo-MoFox 之间建立双向 WebSocket 连接。">
+</p>
+
 # 背后灵 · MoFox 适配器
 
 [![Minecraft 1.20.1](https://img.shields.io/badge/Minecraft-1.20.1-62A75B?logo=minecraft&logoColor=white)](https://www.minecraft.net/)

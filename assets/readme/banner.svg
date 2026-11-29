@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="100%" role="img" aria-label="背后灵 · MoFox 适配器：在 Minecraft 与 Neo-MoFox 之间建立双向 WebSocket 连接，市场版本 0.1.0">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#101a2e"/>
+    </linearGradient>
+    <radialGradient id="wisp" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#9fe8c2" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#9fe8c2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="240" rx="16" fill="url(#bg)"/>
+
+  <!-- ambient spirit wisps -->
+  <circle cx="150" cy="66" r="70" fill="url(#wisp)" opacity="0.25"/>
+  <circle cx="1056" cy="210" r="64" fill="url(#wisp)" opacity="0.2"/>
+
+  <!-- title -->
+  <text x="600" y="90" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="40" font-weight="700" fill="#f0f6fc">背后灵 · MoFox 适配器</text>
+  <text x="600" y="126" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" fill="#8b98ab">在 Minecraft 与 Neo-MoFox 之间建立双向 WebSocket 连接。</text>
+
+  <!-- version chips -->
+  <g font-family="'Segoe UI', system-ui, sans-serif" font-size="18">
+    <rect x="293" y="152" width="172" height="36" rx="10" fill="#152238" stroke="#5B6DCD" stroke-width="1.5"/>
+    <text x="379" y="176" text-anchor="middle" fill="#93a7f0">市场版本 0.1.0</text>
+    <rect x="481" y="152" width="236" height="36" rx="10" fill="#152238" stroke="#5B6DCD" stroke-width="1.5"/>
+    <text x="599" y="176" text-anchor="middle" fill="#93a7f0">Neo-MoFox ≥ 1.2.0-rc.2</text>
+    <rect x="733" y="152" width="174" height="36" rx="10" fill="#152238" stroke="#5B6DCD" stroke-width="1.5"/>
+    <text x="820" y="176" text-anchor="middle" fill="#93a7f0">Bearer 令牌鉴权</text>
+  </g>
+
+  <!-- left motif: bidirectional arrows -->
+  <g stroke="#93a7f0" stroke-width="2" fill="#93a7f0">
+    <rect x="168" y="156" width="64" height="44" rx="10" fill="#152238" stroke="#5B6DCD" stroke-width="1.5"/>
+    <line x1="180" y1="172" x2="216" y2="172"/>
+    <polygon points="222,172 213,167 213,177" stroke="none"/>
+    <line x1="204" y1="188" x2="184" y2="188"/>
+    <polygon points="178,188 187,183 187,193" stroke="none"/>
+  </g>
+
+  <!-- right motif: bidirectional arrows -->
+  <g stroke="#93a7f0" stroke-width="2" fill="#93a7f0">
+    <rect x="968" y="156" width="64" height="44" rx="10" fill="#152238" stroke="#5B6DCD" stroke-width="1.5"/>
+    <line x1="980" y1="172" x2="1016" y2="172"/>
+    <polygon points="1022,172 1013,167 1013,177" stroke="none"/>
+    <line x1="1004" y1="188" x2="984" y2="188"/>
+    <polygon points="978,188 987,183 987,193" stroke="none"/>
+  </g>
+</svg>
